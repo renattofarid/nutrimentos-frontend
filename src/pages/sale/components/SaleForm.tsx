@@ -1346,7 +1346,6 @@ export const SaleForm = ({
                       }
                     : undefined
                 }
-                disabled={mode === "update"}
                 uppercase
                 refetchOnOpen
                 externalOption={externalCustomerOption}

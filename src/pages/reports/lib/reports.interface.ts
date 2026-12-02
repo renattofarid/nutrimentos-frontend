@@ -77,6 +77,9 @@ export const SALES_REGISTER_REPORT_ROUTE = `${ROUTE}/registro-ventas`;
 // Purchase Register Report
 export const PURCHASE_REGISTER_REPORT_ROUTE = `${ROUTE}/registro-compras`;
 
+// Detailed Purchases Report
+export const DETAILED_PURCHASES_REPORT_ROUTE = `${ROUTE}/compras-detallado`;
+
 // Annual Sales Report
 export const ANNUAL_SALES_REPORT_ROUTE = `${ROUTE}/ventas-anuales`;
 
@@ -672,6 +675,21 @@ export interface DetailedSaleItem {
 export interface DetailedSalesReportResponse {
   data: DetailedSaleItem[];
   total: number;
+}
+
+/**
+ * DETAILED PURCHASES REPORT
+ */
+
+export interface DetailedPurchasesReportParams {
+  branch_id?: number | null;
+  warehouse_id?: number | null;
+  supplier_id?: number | null;
+  brand_id?: number | null;
+  product_id?: number | null;
+  start_date?: string | null;
+  end_date?: string | null;
+  format?: "excel" | "pdf" | null;
 }
 
 /**

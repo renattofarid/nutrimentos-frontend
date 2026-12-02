@@ -83,6 +83,7 @@ import DeliverySheetReportPage from "@/pages/reports/components/DeliverySheetRep
 import CommissionsReportPage from "@/pages/reports/components/CommissionsReportPage";
 import CarLoadReportPage from "@/pages/reports/components/CarLoadReportPage";
 import DetailedSalesReportPage from "@/pages/reports/components/DetailedSalesReportPage";
+import DetailedPurchasesReportPage from "@/pages/reports/components/DetailedPurchasesReportPage";
 import CreditDetailedSalesReportPage from "@/pages/reports/components/CreditDetailedSalesReportPage";
 import SalesByProductReportPage from "@/pages/reports/components/SalesByProductReportPage";
 import AnnualSalesReportPage from "@/pages/reports/components/AnnualSalesReportPage";
@@ -141,6 +142,7 @@ import {
   CUSTOMER_ACCOUNT_STATEMENT_ROUTE,
   DELIVERY_SHEET_REPORT_ROUTE,
   DETAILED_SALES_REPORT_ROUTE,
+  DETAILED_PURCHASES_REPORT_ROUTE,
   CREDIT_DETAILED_SALES_REPORT_ROUTE,
   INVENTORY_REPORT_ROUTE,
   KARDEX_REPORT_ROUTE,
@@ -345,6 +347,7 @@ export function AppRoutes() {
       <Route path={SALES_BY_PRODUCT_REPORT_ROUTE} element={<SalesByProductReportPage />} />
       <Route path={SALES_REGISTER_REPORT_ROUTE} element={<SalesRegisterReportPage />} />
       <Route path={PURCHASE_REGISTER_REPORT_ROUTE} element={<PurchaseRegisterReportPage />} />
+      <Route path={DETAILED_PURCHASES_REPORT_ROUTE} element={<DetailedPurchasesReportPage />} />
       <Route path={ACCOUNTING_SALES_REPORT_ROUTE} element={<AccountingSalesReportPage />} />
       <Route path={COST_OF_SALES_REPORT_ROUTE} element={<CostOfSalesReportPage />} />
       <Route path={SALES_BY_SELLER_MONTHLY_REPORT_ROUTE} element={<SalesBySellerMonthlyReportPage />} />

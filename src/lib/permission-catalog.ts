@@ -333,6 +333,7 @@ export const PERMISSION_CATALOG: PermissionCatalogSection[] = [
       { key: "reporte-ventas-detallado-credito", label: "Registro de Ventas Detallado de Crédito", route: "ventas-detallado-credito", icon: "FileText", actions: [ACTIONS.VER, ACTIONS.EXPORTAR] },
       { key: "reporte-registro-ventas", label: "Registro de Ventas (IGV)", route: "registro-ventas", icon: "FileText", actions: [ACTIONS.VER, ACTIONS.EXPORTAR] },
       { key: "reporte-registro-compras", label: "Registro de Compras (IGV)", route: "registro-compras", icon: "FileText", actions: [ACTIONS.VER, ACTIONS.EXPORTAR] },
+      { key: "reporte-compras-detallado", label: "Registro de Compras Detalladas", route: "compras-detallado", icon: "FileText", actions: [ACTIONS.VER, ACTIONS.EXPORTAR] },
       { key: "reporte-inventario", label: "Inventario", route: "inventario", icon: "FileText", actions: [ACTIONS.VER, ACTIONS.EXPORTAR] },
       { key: "reporte-kardex", label: "Kardex", route: "kardex", icon: "FileText", actions: [ACTIONS.VER, ACTIONS.EXPORTAR] },
       { key: "reporte-venta-vendedor", label: "Ventas por Vendedor", route: "venta-por-vendedor", icon: "FileText", actions: [ACTIONS.VER, ACTIONS.EXPORTAR] },

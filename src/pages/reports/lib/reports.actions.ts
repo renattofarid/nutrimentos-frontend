@@ -11,6 +11,7 @@ import type {
   CustomerAccountStatementResponse,
   DeliverySheetReportParams,
   DeliverySheetReportResponse,
+  DetailedPurchasesReportParams,
   DetailedSalesReportParams,
   DetailedSalesReportResponse,
   InventoryReportParams,
@@ -199,6 +200,17 @@ export async function exportDetailedSalesReport(
   format: "excel" | "pdf",
 ): Promise<Blob> {
   const { data } = await api.get<Blob>("/reports/detailed-sales", {
+    params: { ...params, format },
+    responseType: "blob",
+  });
+  return data;
+}
+
+export async function exportDetailedPurchasesReport(
+  params: DetailedPurchasesReportParams,
+  format: "excel" | "pdf",
+): Promise<Blob> {
+  const { data } = await api.get<Blob>("/reports/detailed-purchases", {
     params: { ...params, format },
     responseType: "blob",
   });

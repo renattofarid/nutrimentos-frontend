@@ -33,6 +33,7 @@ import { DEFAULT_PER_PAGE } from "@/lib/core.constants";
 import type { RowSelectionState } from "@tanstack/react-table";
 import ExportButtons from "@/components/ExportButtons";
 import { format } from "date-fns";
+import { getDefaultStartDate } from "@/lib/default-date-range";
 import SaleDetailSheet from "./SaleDetailSheet";
 import { usePersistedFilter } from "../lib/sale-filters.state";
 
@@ -62,10 +63,7 @@ export default function SalePage() {
   const [vendedor_id, setVendedorId] = usePersistedFilter("vendedor_id", "");
   const [start_date, setStartDate] = usePersistedFilter<Date | undefined>(
     "start_date",
-    () => {
-      const d = new Date();
-      return new Date(d.getFullYear(), d.getMonth(), 1); // inicio del mes
-    },
+    () => getDefaultStartDate(),
   );
   const [end_date, setEndDate] = usePersistedFilter<Date | undefined>(
     "end_date",
@@ -116,8 +114,8 @@ export default function SalePage() {
     status: status || undefined,
     warehouse_id: warehouse_id ? Number(warehouse_id) : undefined,
     vendedor_id: vendedor_id ? Number(vendedor_id) : undefined,
-    start_date: start_date ? format(start_date, "yyyy-MM-dd") : undefined,
-    end_date: end_date ? format(end_date, "yyyy-MM-dd") : undefined,
+    from: start_date ? format(start_date, "yyyy-MM-dd") : undefined,
+    to: end_date ? format(end_date, "yyyy-MM-dd") : undefined,
     numero: parsedNumero,
     serie: parsedSerie,
   });
@@ -257,8 +255,8 @@ export default function SalePage() {
     if (document_type) params.append("document_type", document_type);
     if (status) params.append("status", status);
     if (warehouse_id) params.append("warehouse_id", warehouse_id);
-    if (start_date) params.append("start_date", format(start_date, "yyyy-MM-dd"));
-    if (end_date) params.append("end_date", format(end_date, "yyyy-MM-dd"));
+    if (start_date) params.append("from", format(start_date, "yyyy-MM-dd"));
+    if (end_date) params.append("to", format(end_date, "yyyy-MM-dd"));
     if (numero) params.append("numero", numero);
     if (serie) params.append("serie", serie);
 

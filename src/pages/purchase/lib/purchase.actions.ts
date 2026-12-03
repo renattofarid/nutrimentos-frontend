@@ -33,10 +33,10 @@ export interface GetPurchasesParams {
   company_id?: number;
   document_number?: string;
   document_type?: string;
-  end_date?: string;
+  to?: string;
   payment_type?: string;
   reference_number?: string;
-  start_date?: string;
+  from?: string;
   status?: string;
   warehouse_id?: number;
 }
@@ -275,11 +275,11 @@ export interface ExportPurchasesParams {
   company_id?: number;
   document_number?: string;
   document_type?: string;
-  end_date?: string;
+  to?: string;
   export?: "excel" | "pdf";
   payment_type?: string;
   reference_number?: string;
-  start_date?: string;
+  from?: string;
   status?: string;
   supplier_id?: number;
   warehouse_id?: number;

@@ -92,8 +92,8 @@ export default function SalesRegisterReportPage() {
     if (status) params.append("status", status);
     if (warehouse_id) params.append("warehouse_id", warehouse_id);
     if (vendedor_id) params.append("vendedor_id", vendedor_id);
-    if (start_date) params.append("start_date", start_date);
-    if (end_date) params.append("end_date", end_date);
+    if (start_date) params.append("from", start_date);
+    if (end_date) params.append("to", end_date);
     if (numero) params.append("numero", numero);
     if (serie) params.append("serie", serie);
     const qs = params.toString();

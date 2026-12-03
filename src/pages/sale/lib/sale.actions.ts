@@ -93,8 +93,8 @@ export interface GetSalesParams {
   branch_id?: number;
   warehouse_id?: number;
   vendedor_id?: number;
-  start_date?: string;
-  end_date?: string;
+  from?: string;
+  to?: string;
   numero?: string;
   serie?: string;
   company_id?: number;

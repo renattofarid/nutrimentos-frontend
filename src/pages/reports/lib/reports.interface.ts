@@ -687,8 +687,8 @@ export interface DetailedPurchasesReportParams {
   supplier_id?: number | null;
   brand_id?: number | null;
   product_id?: number | null;
-  start_date?: string | null;
-  end_date?: string | null;
+  from?: string | null;
+  to?: string | null;
   format?: "excel" | "pdf" | null;
 }
 

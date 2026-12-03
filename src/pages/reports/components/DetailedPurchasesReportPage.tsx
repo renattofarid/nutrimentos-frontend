@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { format } from "date-fns";
+import { getDefaultStartDate } from "@/lib/default-date-range";
 import { Filter } from "lucide-react";
 import { Form } from "@/components/ui/form";
 import PageWrapper from "@/components/PageWrapper";
@@ -38,8 +39,9 @@ export default function DetailedPurchasesReportPage() {
   const [isExportingExcel, setIsExportingExcel] = useState(false);
   const [isExportingPdf, setIsExportingPdf] = useState(false);
 
-  // Desde y Hasta por defecto: el día de hoy (fecha local, no UTC)
+  // Del y Al por defecto: lo que va del mes, mínimo 10 días (fecha local)
   const todayStr = format(new Date(), "yyyy-MM-dd");
+  const defaultStartStr = format(getDefaultStartDate(), "yyyy-MM-dd");
 
   const form = useForm<FilterFormValues>({
     defaultValues: {
@@ -48,7 +50,7 @@ export default function DetailedPurchasesReportPage() {
       supplier_id: "",
       brand_id: "",
       product_id: "",
-      start_date: todayStr,
+      start_date: defaultStartStr,
       end_date: todayStr,
     },
   });
@@ -61,8 +63,8 @@ export default function DetailedPurchasesReportPage() {
     supplier_id: values.supplier_id ? Number(values.supplier_id) : null,
     brand_id: values.brand_id ? Number(values.brand_id) : null,
     product_id: values.product_id ? Number(values.product_id) : null,
-    start_date: values.start_date || null,
-    end_date: values.end_date || null,
+    from: values.start_date || null,
+    to: values.end_date || null,
   });
 
   const handleExport = async (type: "excel" | "pdf") => {

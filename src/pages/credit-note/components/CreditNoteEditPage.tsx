@@ -60,11 +60,11 @@ export default function CreditNoteEditPage() {
       affects_stock: creditNote.affects_stock ?? true,
       observations: creditNote.observations ?? "",
       details: creditNote.details?.map((d) => ({
-        sale_detail_id: d.sale_detail_id,
+        sale_detail_id: d.sale_detail_id ?? 0,
         product_id: d.product_id,
         product_code: d.product_code ?? "",
         product_name: d.product_name ?? "",
-        product_weight: 0,
+        product_weight: Number(d.weight_per_sack) || 0,
         original_quantity_sacks: 0,
         original_quantity_kg: 0,
         quantity_sacks: parseFloat(d.quantity_sacks) || 0,
@@ -83,7 +83,8 @@ export default function CreditNoteEditPage() {
         affects_stock: data.affects_stock,
         observations: data.observations || "",
         details: data.details.map((detail) => ({
-          sale_detail_id: detail.sale_detail_id,
+          // El backend espera null para productos que no están en la venta
+          sale_detail_id: detail.sale_detail_id || null,
           product_id: detail.product_id,
           quantity_sacks: detail.quantity_sacks,
           quantity_kg: detail.quantity_kg,

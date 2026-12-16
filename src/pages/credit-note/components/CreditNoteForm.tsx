@@ -249,6 +249,30 @@ export const CreditNoteForm = ({
       const rows: CreditNoteDetailRow[] = (defaultValues.details ?? [])
         .map((saved, i) => {
           const detail = saleDetailMap.get(Number(saved.sale_detail_id));
+          // Producto que no está en la venta: se reconstruye desde la nota
+          if (!saved.sale_detail_id) {
+            const weight = saved.product_weight || 0;
+            const price = Number(saved.unit_price) || 0;
+            const bySacks = (Number(saved.quantity_sacks) || 0) > 0;
+            const sackPrice = bySacks ? price : round6(price * (weight || 1));
+            return calcRow({
+              index: i + 1,
+              sale_detail_id: 0,
+              product_id: saved.product_id,
+              product_code: saved.product_code ?? "",
+              product_name: saved.product_name ?? "",
+              product_weight: weight,
+              original_quantity_sacks: 0,
+              original_quantity_kg: 0,
+              quantity_sacks: bySacks ? String(saved.quantity_sacks) : "",
+              quantity_kg: saved.quantity_kg > 0 ? String(saved.quantity_kg) : "",
+              unit_price: price.toString(),
+              subtotal: 0,
+              total_kg: 0,
+              sale_unit_price: sackPrice,
+              price_per_kg: bySacks ? (weight > 0 ? round6(price / weight) : 0) : price,
+            });
+          }
           if (!detail) return null;
           const weight = detail.product?.weight ?? 0;
           const isSackSale = (detail.quantity_sacks ?? 0) > 0;

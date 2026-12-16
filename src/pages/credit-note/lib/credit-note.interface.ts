@@ -10,7 +10,8 @@ import { FileText } from "lucide-react";
 
 export interface CreditNoteDetailResource {
   id: number;
-  sale_detail_id: number;
+  // null = producto que no está en la venta original
+  sale_detail_id: number | null;
   product_id: number;
   product_name: string;
   product_code: string;
@@ -101,7 +102,8 @@ export interface CreditNoteResponse {
 // ===== CREATE/UPDATE REQUESTS =====
 
 export interface CreateCreditNoteDetailRequest {
-  sale_detail_id: number;
+  // null = producto que no está en la venta original
+  sale_detail_id: number | null;
   product_id: number;
   quantity_sacks: number;
   quantity_kg: number;

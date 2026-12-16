@@ -60,7 +60,8 @@ export default function CreditNoteAddPage() {
         affects_stock: data.affects_stock,
         observations: data.observations || "",
         details: data.details.map((detail) => ({
-          sale_detail_id: detail.sale_detail_id,
+          // El backend espera null para productos que no están en la venta
+          sale_detail_id: detail.sale_detail_id || null,
           product_id: detail.product_id,
           quantity_sacks: detail.quantity_sacks,
           quantity_kg: detail.quantity_kg,

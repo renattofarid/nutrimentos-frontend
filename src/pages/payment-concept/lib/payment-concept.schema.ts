@@ -8,7 +8,7 @@ export const paymentConceptSchemaCreate = z.object({
   type: z
     .string()
     .min(1, { message: "El tipo es requerido" })
-    .refine((val) => val === "INGRESO" || val === "EGRESO", {
+    .refine((val): boolean => val === "INGRESO" || val === "EGRESO", {
       message: "El tipo debe ser INGRESO o EGRESO",
     }),
 });

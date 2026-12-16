@@ -1,6 +1,6 @@
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { Form } from "@/components/ui/form";
 import { Button } from "@/components/ui/button";
 import { Loader, Save, X, ListChecks, FileText, Settings2 } from "lucide-react";
@@ -11,6 +11,8 @@ import {
 import { FormSelectAsync } from "@/components/FormSelectAsync";
 import { getNextCreditNoteSeries } from "../lib/credit-note.actions";
 import { useSaleByDocument } from "@/pages/sale/lib/sale.hook";
+import { useProduct } from "@/pages/product/lib/product.hook";
+import type { ProductResource } from "@/pages/product/lib/product.interface";
 import { DatePickerFormField } from "@/components/DatePickerFormField";
 import { FormSwitch } from "@/components/FormSwitch";
 import type { SaleResource } from "@/pages/sale/lib/sale.interface";
@@ -41,6 +43,7 @@ interface CreditNoteFormProps {
 
 interface CreditNoteDetailRow {
   index: number;
+  // 0 = producto que no está en la venta original
   sale_detail_id: number;
   product_id: number;
   product_code: string;
@@ -176,6 +179,25 @@ export const CreditNoteForm = ({
         price_per_kg: detail.unit_price?.toString() ?? "0",
       })),
     [selectedSale],
+  );
+
+  // Búsqueda en el catálogo (al dar Tab) de un código que no está en la venta
+  const [productCodeSearch, setProductCodeSearch] = useState<{
+    rowIndex: number;
+    code: string;
+  } | null>(null);
+  const productCodeCallbacksRef = useRef<{
+    advance: () => void;
+    setError: (msg: string) => void;
+  } | null>(null);
+  const {
+    data: productSearchResult,
+    isFetching: isSearchingProduct,
+    isError: isProductSearchError,
+  } = useProduct(
+    productCodeSearch
+      ? { codigo: productCodeSearch.code, direction: "asc", sort: "codigo" }
+      : undefined,
   );
 
   const form = useForm<CreditNoteSchema>({
@@ -317,17 +339,19 @@ export const CreditNoteForm = ({
       const updated = [...prev];
       const current = updated[index];
       const changes: Partial<CreditNoteDetailRow> = { [field]: value };
+      const hasSackPrice =
+        current.original_quantity_sacks > 0 || current.sale_detail_id === 0;
 
       if (field === "quantity_kg" && parseFloat(value) > 0) {
         changes.quantity_sacks = "";
         // Si la venta original fue por sacos, derivar precio por kg automáticamente
-        if (current.original_quantity_sacks > 0 && current.price_per_kg > 0) {
+        if (hasSackPrice && current.price_per_kg > 0) {
           changes.unit_price = current.price_per_kg.toString();
         }
       } else if (field === "quantity_sacks" && parseFloat(value) > 0) {
         changes.quantity_kg = "";
         // Restaurar precio por saco si venía de una venta por sacos
-        if (current.original_quantity_sacks > 0 && current.sale_unit_price > 0) {
+        if (hasSackPrice && current.sale_unit_price > 0) {
           changes.unit_price = current.sale_unit_price.toString();
         }
       }
@@ -418,6 +442,43 @@ export const CreditNoteForm = ({
     });
   };
 
+  // Producto del catálogo que no está en la factura original
+  const handleNewProductSelect = (index: number, product: ProductResource) => {
+    const weight = Number(product.weight) || 0;
+    // El precio del catálogo es solo referencial (en soles) y se puede editar
+    const pricePerKg =
+      selectedSale?.currency === "USD" ? 0 : Number(product.price_per_kg) || 0;
+    const sackPrice = round6(pricePerKg * (weight || 1));
+
+    setDetails((prev) => {
+      const updated = [...prev];
+      updated[index] = calcRow({
+        ...updated[index],
+        sale_detail_id: 0,
+        product_id: product.id,
+        product_code: product.codigo,
+        product_name: product.name,
+        product_weight: weight,
+        original_quantity_sacks: 0,
+        original_quantity_kg: 0,
+        quantity_sacks: "",
+        quantity_kg: "",
+        unit_price: sackPrice > 0 ? sackPrice.toString() : "",
+        sale_unit_price: sackPrice,
+        price_per_kg: pricePerKg,
+      });
+      syncFormDetails(updated);
+      return updated;
+    });
+  };
+
+  const selectSaleDetail = (rowIndex: number, id: number) =>
+    handleProductSelect(rowIndex, {
+      id: id.toString(),
+      codigo: "",
+      name: "",
+    });
+
   const handleProductCodeTab = (
     rowIndex: number,
     code: string,
@@ -425,7 +486,12 @@ export const CreditNoteForm = ({
     setError: (msg: string) => void,
   ) => {
     const searchValue = code.trim().toLowerCase();
-    if (!searchValue) {
+    // Sin cambios en el código: solo avanzar, sin reiniciar la fila
+    if (
+      !searchValue ||
+      (details[rowIndex]?.product_id > 0 &&
+        details[rowIndex].product_code.toLowerCase() === searchValue)
+    ) {
       advance();
       return;
     }
@@ -433,45 +499,47 @@ export const CreditNoteForm = ({
     const exactMatch = selectedSale?.details.find(
       (detail) => detail.product?.codigo?.toLowerCase() === searchValue,
     );
+    if (exactMatch) {
+      selectSaleDetail(rowIndex, exactMatch.id);
+      advance();
+      return;
+    }
+
+    productCodeCallbacksRef.current = { advance, setError };
+    setProductCodeSearch({ rowIndex, code: code.trim() });
+  };
+
+  // Resultado del catálogo: código exacto o, si no, coincidencia parcial en la venta
+  useEffect(() => {
+    if (!productCodeSearch || isSearchingProduct) return;
+    if (!productSearchResult && !isProductSearchError) return;
+
+    const callbacks = productCodeCallbacksRef.current;
+    const searchValue = productCodeSearch.code.toLowerCase();
+    const product = productSearchResult?.data.find(
+      (p) => p.codigo.toLowerCase() === searchValue,
+    );
     const partialMatches =
       selectedSale?.details.filter((detail) =>
         detail.product?.codigo?.toLowerCase().includes(searchValue),
       ) ?? [];
 
-    if (exactMatch) {
-      handleProductSelect(rowIndex, {
-        id: exactMatch.id.toString(),
-        codigo: exactMatch.product?.codigo ?? "",
-        name: exactMatch.product?.name ?? "",
-        weight: exactMatch.product?.weight?.toString() ?? "0",
-        price_per_kg: exactMatch.unit_price?.toString() ?? "0",
-      });
-      advance();
-      return;
-    }
-
-    if (partialMatches.length === 1) {
-      const detail = partialMatches[0];
-      handleProductSelect(rowIndex, {
-        id: detail.id.toString(),
-        codigo: detail.product?.codigo ?? "",
-        name: detail.product?.name ?? "",
-        weight: detail.product?.weight?.toString() ?? "0",
-        price_per_kg: detail.unit_price?.toString() ?? "0",
-      });
-      advance();
-      return;
-    }
-
-    if (partialMatches.length > 1) {
-      setError(
-        `Se encontraron ${partialMatches.length} productos con ese código. Sea más específico.`,
+    if (product) {
+      handleNewProductSelect(productCodeSearch.rowIndex, product);
+      callbacks?.advance();
+    } else if (partialMatches.length === 1) {
+      selectSaleDetail(productCodeSearch.rowIndex, partialMatches[0].id);
+      callbacks?.advance();
+    } else {
+      callbacks?.setError(
+        `No se encontró ningún producto con código "${productCodeSearch.code}"`,
       );
-      return;
     }
 
-    setError("Código de producto no encontrado en la venta seleccionada");
-  };
+    productCodeCallbacksRef.current = null;
+    setProductCodeSearch(null);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [productSearchResult, isSearchingProduct, isProductSearchError]);
 
   // Totales
   const grossTotal = round2(details.reduce((s, r) => s + r.subtotal, 0));
@@ -513,7 +581,8 @@ export const CreditNoteForm = ({
       type: "number",
       width: "110px",
       accessor: "quantity_sacks",
-      disabled: (row) => row.original_quantity_sacks <= 0,
+      disabled: (row) =>
+        row.sale_detail_id > 0 && row.original_quantity_sacks <= 0,
     },
     {
       id: "quantity_kg",
@@ -522,6 +591,7 @@ export const CreditNoteForm = ({
       width: "100px",
       accessor: "quantity_kg",
       disabled: (row) =>
+        row.sale_detail_id > 0 &&
         row.original_quantity_kg <= 0 &&
         (row.original_quantity_sacks <= 0 || row.product_weight <= 0),
     },
@@ -554,7 +624,8 @@ export const CreditNoteForm = ({
     }
 
     const bySaleDetail = new Map<number, CreditNoteDetailRow[]>();
-    for (const row of details) {
+    // Los productos nuevos no tienen tope contra la venta
+    for (const row of details.filter((r) => r.sale_detail_id > 0)) {
       const group = bySaleDetail.get(row.sale_detail_id) ?? [];
       group.push(row);
       bySaleDetail.set(row.sale_detail_id, group);
@@ -563,7 +634,9 @@ export const CreditNoteForm = ({
     for (const row of details) {
       const sacks = parseFloat(row.quantity_sacks) || 0;
       const kg = parseFloat(row.quantity_kg) || 0;
+      const isNewProduct = row.sale_detail_id === 0 && row.product_id > 0;
       const hasQuantity =
+        (isNewProduct && (sacks > 0 || kg > 0)) ||
         (row.original_quantity_sacks > 0 && sacks > 0) ||
         (row.original_quantity_kg > 0 && kg > 0) ||
         (row.original_quantity_sacks > 0 && kg > 0 && row.product_weight > 0);

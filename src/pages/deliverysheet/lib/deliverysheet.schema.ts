@@ -37,7 +37,7 @@ export const deliverySheetStatusSchema = z.object({
   status: z
     .string()
     .min(1, { message: "Debe seleccionar un estado" })
-    .refine((val) => val === "EN_REPARTO" || val === "PENDIENTE", {
+    .refine((val): boolean => val === "EN_REPARTO" || val === "PENDIENTE", {
       message: "El estado debe ser EN_REPARTO o PENDIENTE",
     }),
   observations: z.string().max(500).optional(),
@@ -55,7 +55,7 @@ export const settlementSaleSchema = z.object({
     .string()
     .min(1, { message: "Debe seleccionar un estado de entrega" })
     .refine(
-      (val) =>
+      (val): boolean =>
         val === "ENTREGADO" || val === "NO_ENTREGADO" || val === "DEVUELTO",
       {
         message: "El estado debe ser ENTREGADO, NO_ENTREGADO o DEVUELTO",

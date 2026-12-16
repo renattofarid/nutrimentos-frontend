@@ -57,7 +57,8 @@ export const creditNoteDetailSchema = z.object({
     });
   }
 
-  if (!usesSacks && !usesKg) {
+  // sale_detail_id 0 = producto nuevo, sin detalle original
+  if (detail.sale_detail_id > 0 && !usesSacks && !usesKg) {
     ctx.addIssue({
       code: "custom",
       message: "El detalle original de la venta no está disponible",
